@@ -1,0 +1,80 @@
+import pygame
+import random
+
+# Initialize pygame
+pygame.init()
+
+# Screen
+WIDTH, HEIGHT = 400, 600
+win = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Python Car Game")
+
+# Colors
+WHITE = (255,255,255)
+BLACK = (0,0,0)
+RED = (255,0,0)
+GREEN = (0,255,0)
+
+# Clock
+clock = pygame.time.Clock()
+
+# Player Car
+player_width, player_height = 50, 100
+player_x = WIDTH//2 - player_width//2
+player_y = HEIGHT - player_height - 10
+player_speed = 5
+
+# Enemy Car
+enemy_width, enemy_height = 50, 100
+enemy_x = random.randint(0, WIDTH - enemy_width)
+enemy_y = -100
+enemy_speed = 5
+
+# Score
+score = 0
+font = pygame.font.SysFont(None, 35)
+
+# Game loop
+run = True
+while run:
+    clock.tick(60)  # FPS
+    win.fill(BLACK)
+
+    # Events
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            run = False
+
+    # Key presses
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT] and player_x > 0:
+        player_x -= player_speed
+    if keys[pygame.K_RIGHT] and player_x < WIDTH - player_width:
+        player_x += player_speed
+
+    # Enemy movement
+    enemy_y += enemy_speed
+    if enemy_y > HEIGHT:
+        enemy_y = -100
+        enemy_x = random.randint(0, WIDTH - enemy_width)
+        score += 1
+        enemy_speed += 0.2  # gradually increase speed
+
+    # Collision detection
+    player_rect = pygame.Rect(player_x, player_y, player_width, player_height)
+    enemy_rect = pygame.Rect(enemy_x, enemy_y, enemy_width, enemy_height)
+    if player_rect.colliderect(enemy_rect):
+        print("Game Over! Score:", score)
+        run = False
+
+    # Draw player
+    pygame.draw.rect(win, GREEN, player_rect)
+    # Draw enemy
+    pygame.draw.rect(win, RED, enemy_rect)
+    # Draw score
+    score_text = font.render("Score: "+str(score), True, WHITE)
+    win.blit(score_text, (10,10))
+
+    pygame.display.update()
+
+pygame.quit()
